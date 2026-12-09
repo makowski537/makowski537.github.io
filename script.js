@@ -1,8 +1,58 @@
 const projects = {
-  rf: {
-    number: "01",
+  ota: {
+    kind: "Analog IC Design",
+    title: "Two-stage folded-cascode OTA",
+    role: "Topology selection, transistor sizing, and Cadence simulation",
+    stage: "Team project with G. Jack Son · Nominal Spectre simulation",
+    overview: "Co-designed a 0.18 µm CMOS OTA for a gain-of-minus-one capacitive feedback amplifier driving 1 pF. With the common-mode buffer connected, simulated settling took 37.8 ns for an upward input step and 32.3 ns for a downward input step.",
+    facts: [
+      ["OPEN-LOOP DC GAIN", "90.6 dB"], ["LOOP UNITY-GAIN FREQUENCY", "33.19 MHz"],
+      ["PHASE MARGIN", "77.3°"], ["BUFFERED OUTPUT NOISE", "259 µV RMS"],
+      ["SUPPLY", "1.8 V"], ["CLOSED-LOOP POWER", "0.565 mW including buffer"]
+    ],
+    points: [
+      "Compared a conventional two-stage Miller OTA, a version with pull-up assist, and a folded-cascode design under the same initial search budget.",
+      "Used a PMOS-input folded cascode for first-stage gain, a common-source second stage for swing, and Miller compensation with a nulling resistor.",
+      "Sized the common-mode follower and its output capacitor to limit input kickback during closed-loop steps."
+    ],
+    images: [
+      { src: "assets/ota-schematic.png", alt: "Transistor-level schematic of the two-stage folded-cascode OTA", caption: "Labeled OTA schematic with device sizes, branch currents, and DC node voltages." },
+      { src: "assets/ota-loop-gain.png", alt: "Simulated loop gain and phase versus frequency", caption: "Nominal loop response with a 33.19 MHz crossover and 77.3° phase margin." },
+      { src: "assets/ota-settling-up.png", alt: "Simulated OTA response to an upward input step with the common-mode buffer", caption: "Buffered transient for an upward input step. The closed-loop output falls and settles in 37.8 ns under the project criterion." },
+      { src: "assets/ota-settling-down.png", alt: "Simulated OTA response to a downward input step with the common-mode buffer", caption: "Buffered transient for a downward input step. The closed-loop output rises and settles in 32.3 ns under the project criterion." }
+    ],
+    report: { href: "assets/ota-presentation.pdf", label: "Presentation (PDF)" },
+    note: "Results are schematic-level nominal simulations. Layout, process/voltage/temperature corners, and mismatch remain outside the validation scope."
+  },
+  "monte-carlo": {
+    kind: "Digital VLSI / Physical Design",
+    title: "Hardware-accelerated Monte Carlo",
+    role: "RTL integration, controller design, verification, and physical timing closure",
+    stage: "Team project · Routed FreePDK45 implementation and nominal timing analysis",
+    overview: "Co-designed a fixed-point accelerator that prices European call options. At the 200 MHz timing target, the routed four-lane design completed a 1,000-trial workload in 263 cycles, equivalent to 760.5 million trials per second.",
+    facts: [
+      ["IMPLEMENTATIONS", "1, 2, and 4 lanes"], ["TIMING TARGET", "200 MHz (5 ns)"],
+      ["FOUR-LANE SIGNAL-CELL AREA", "110,789 µm²"], ["FOUR-LANE ENERGY", "45.0 pJ/trial estimated"],
+      ["FUNCTIONAL REFERENCE", "Bit-accurate Python model"], ["TIMING CONDITION", "Nominal, 1.1 V / 27 °C"]
+    ],
+    points: [
+      "Integrated the random-number generator, Gaussian lookup, pricing datapath, and accumulator behind a configuration bus and controller.",
+      "Scaled the pipeline with independent lane states, a registered reduction tree, and masking for a partial final batch.",
+      "Verified RTL, mapped netlists, and routed netlists against the Python model. Used independent timing analysis to isolate setup and hold issues and contributed to closure across all three lane counts."
+    ],
+    images: [
+      { src: "assets/monte-carlo-layout.png", alt: "Routed four-lane Monte Carlo accelerator layout with hold ECO locations", caption: "Four-lane routed implementation from the extraction and hold-closure study." },
+      { src: "assets/monte-carlo-scaling.png", alt: "Area, throughput, power, and energy comparison for one, two, and four lanes", caption: "Matched 1,000-trial runs at 5 ns. Throughput is calculated from cycle counts. Power and energy are activity-based estimates." },
+      { src: "assets/monte-carlo-waveform.png", alt: "Routed-netlist waveform showing zero and nonzero option payoffs", caption: "Pricing datapath outputs from a two-lane routed-netlist replay." }
+    ],
+    report: { href: "assets/monte-carlo-report.pdf", label: "Team technical report (PDF)" },
+    note: "Team project with Chuanqi Chen, Eric Goode, and Shentong Zhong. Performance is based on simulation and nominal extracted timing. Silicon measurements and full signoff are outside the scope of the project."
+  },
+  "rf-receiver": {
     kind: "INTEGRATED CIRCUIT DESIGN / RFIC",
-    title: "Optimization-driven<br><i>RF receiver.</i>",
+    title: "Wideband RF receiver front end",
+    role: "RF circuit co-design and receiver-level optimization",
+    stage: "Team project · ADS circuit simulation",
     overview: "Co-designed a 2.4–5 GHz direct-conversion receiver front end in 130 nm CMOS, treating gain, noise, matching, linearity, and power as one loaded-system design problem.",
     facts: [
       ["BANDWIDTH", "2.4–5 GHz"], ["PROCESS", "130 nm CMOS"], ["CONVERSION GAIN", "27.1 dB"],
@@ -24,10 +74,11 @@ const projects = {
     ],
     note: "Co-designed academic RFIC project. Reported performance is based on circuit simulation in Keysight ADS."
   },
-  wearable: {
-    number: "02",
+  "posture-sensor": {
     kind: "EMBEDDED HARDWARE / PCB DESIGN",
-    title: "Wearable posture<br><i>sensor node.</i>",
+    title: "Wearable posture sensor node",
+    role: "Sensor-node schematic, component selection, and PCB layout",
+    stage: "Custom PCB design · Separate functional system prototype",
     overview: "Designed the custom sensor-node hardware for a distributed wearable posture-detection system, from component selection and interfaces through a four-layer PCB and design-for-manufacture review.",
     facts: [
       ["ARCHITECTURE", "Distributed body-area network"], ["PCB", "4-layer custom board"], ["TARGET MCU", "nRF54L15 SoM"],
@@ -40,40 +91,61 @@ const projects = {
       "Reviewed the design for assembly and coordinated electrical interfaces with embedded, power, and mechanical teammates."
     ],
     images: [
+      { src: "PosturePCB_Render(missing_ICs).png", alt: "Three-dimensional render of the posture sensor PCB", caption: "CAD render of the target sensor node. Several IC packages are absent from the available 3D models." },
       { src: "NRFSchemPossture.png", alt: "nRF54L15 module and debug-interface schematic for the posture sensor node", caption: "Controller sheet connecting the nRF54L15 module to the IMU, SWD debug header, status LED, reset, interrupt, and rail decoupling." },
       { src: "SensorsSchemPosture.png", alt: "BNO055 inertial-sensor schematic for the posture sensor node", caption: "BNO055 interface with I2C pull-ups, address and boot configuration, reset control, interrupt output, and local decoupling." },
-      { src: "PosturePCB.png", alt: "PCB layout view of the posture sensor node", caption: "Board-layout view showing the sensor-node routing, module footprint, test points, headers, and mechanical outline." },
-      { src: "PosturePCB_Render(missing_ICs).png", alt: "Three-dimensional render of the posture sensor PCB", caption: "Three-dimensional PCB render. Several IC package models are absent from this CAD view, so their footprints appear unpopulated." }
+      { src: "PosturePCB.png", alt: "PCB layout view of the posture sensor node", caption: "Board-layout view showing the sensor-node routing, module footprint, test points, headers, and mechanical outline." }
     ],
     note: "The custom nRF-based board was designed as the target hardware. The functional system prototype used ESP32/BNO055 nodes after nRF SoM shipping delays."
   },
-  neural: {
-    number: "03",
-    kind: "ANALOG / MIXED-SIGNAL RESEARCH",
-    title: "Spike-sorting<br><i>analog front end.</i>",
-    overview: "Researched hardware-efficient real-time spike sorting and translated the selected detection and feature-extraction path into circuit-level analog front-end studies.",
+  "neural-spikes": {
+    kind: "Mixed-Signal Research",
+    title: "Neural spike feature extraction",
+    role: "System design, mixed-signal PCB development, embedded integration, and bench verification",
+    stage: "Evaluation PCB in assembly · Standalone MCU bench test completed",
+    overview: "Developing a four-channel neural interface that divides spike detection and feature extraction between analog circuitry and firmware. A separate nRF52832 bench run sustained about 100 ksample/s aggregate for 65 seconds with zero reported buffer or event drops under a synthetic processing workload.",
     facts: [
-      ["APPLICATION", "Neural spike sorting"], ["DETECTION", "Nonlinear energy operator"], ["FEATURE METHOD", "Peak-FSDE"],
-      ["CIRCUIT BLOCKS", "Filter / derivative / peaks"], ["TOOLS", "LTspice / Cadence Virtuoso"], ["STAGE", "Circuit-level research prototype"]
+      ["PROCESSING SPLIT", "1 analog path / 3 digital paths"], ["EVALUATION PCB", "2 layers, 100 × 80 mm"],
+      ["ACQUISITION", "5 ADC inputs at ~20 ksample/s each"], ["MCU", "nRF52832 Feather"],
+      ["ANALOG FEATURES", "Spike peak and first/second derivative extrema"], ["PCB CHECKS", "0 recorded ERC or DRC violations"]
     ],
     points: [
-      "Compared wavelet, PCA, and geometric feature-extraction approaches and selected FSDE for its compact derivative-extrema representation.",
-      "Retained nonlinear-energy detection as the front-end spike detector and investigated clustering approaches for the downstream architecture.",
-      "Designed and simulated bandpass, differentiator, peak-detector, and comparator-oriented circuit blocks supporting amplitude and peak-FSDE features.",
-      "Mapped the intended analog signal chain from bandpass filtering through differentiation and positive/negative peak capture to comparator-based thresholding."
+      "Drove the analog/MCU partition, evaluation-board requirements, and readout interface, using AI-assisted CAD and firmware development.",
+      "Developed the evaluation platform with four analog front ends, one analog adaptive-threshold and feature-capture path, and a removable MCU for digital processing.",
+      "Bench-tested DMA acquisition and firmware processing on the standalone Feather. The test injected synthetic signals after ADC capture."
     ],
     images: [
-      { src: "image(2).png", alt: "LTspice bandpass-filter circuit", caption: "LTspice circuit study for the bandpass-filter stage preceding spike-feature extraction." },
-      { src: "image(1).png", alt: "LTspice maximum peak-detector circuit", caption: "Maximum peak-detector circuit used to explore positive extrema for FSDE-style features." },
-      { src: "image.png", alt: "LTspice minimum peak-detector circuit", caption: "Minimum peak-detector circuit used to explore negative extrema." },
-      { src: "image(3).png", alt: "LTspice differentiator circuit", caption: "One candidate practical differentiator topology evaluated during the circuit study." }
+      { src: "assets/neural-eval-board.png", alt: "KiCad render of the four-channel neural spike evaluation PCB", caption: "KiCad render of the routed evaluation PCB. Lab assembly is in progress." },
+      { src: "assets/neural-feature-capture.png", alt: "LTspice waveforms showing threshold crossing and five analog features", caption: "Nominal LTspice simulation of threshold-triggered feature capture with idealized control and readout." }
     ],
-    note: "This project is presented as research and circuit-level simulation. No end-to-end classification accuracy or integrated-system metric is claimed."
+    note: "The acquisition benchmark used a standalone MCU and a synthetic workload. Integrated PCB characterization and live sorting validation are pending."
   },
-  mumax: {
-    number: "04",
+  "kerr-broadening": {
+    kind: "Nonlinear Photonics",
+    title: "Kerr spectral broadening",
+    role: "Numerical modeling, solver verification, and comparison with published results",
+    stage: "Course project · Numerical replication study",
+    overview: "Modeled a Gaussian pulse in a 5 mm AlGaAs-on-insulator waveguide with a split-step Fourier solver. The baseline reached a 30.17 nm spectral span at −20 dB, compared with about 26.45 nm from the digitized published simulation.",
+    facts: [
+      ["WAVEGUIDE CORE", "400 × 600 nm AlGaAs"], ["INPUT PEAK POWER", "5 W"],
+      ["BASELINE PULSE WIDTH", "2 ps intensity FWHM"], ["ALTERNATIVE WIDTH CONVENTION", "17.93 nm span at −20 dB"]
+    ],
+    points: [
+      "Solved the scalar nonlinear Schrödinger equation with second-order dispersion, Kerr nonlinearity, and propagation loss.",
+      "Checked the solver against analytic reference cases and grid refinement. Measured convergence order was 2.07.",
+      "Compared against the 600 nm waveguide trace in Ma et al., Fig. 2(d), using the reported coefficients and two interpretations of the stated input pulse width."
+    ],
+    images: [
+      { src: "assets/kerr-evolution.png", alt: "Simulated pulse and spectrum evolution through the waveguide", caption: "Simulated evolution along the waveguide shows strong spectral broadening with relatively little temporal reshaping." },
+      { src: "assets/kerr-validation.png", alt: "Numerical validation of the split-step solver", caption: "Numerical checks include propagation-step convergence and comparison with analytic solutions." }
+    ],
+    note: "Both pulse-width conventions reproduce the broadening trend. The spectral spans and lobe structure differ from the published trace."
+  },
+  "sot-switching": {
     kind: "SEMICONDUCTOR DEVICES / MICROMAGNETICS",
-    title: "Zero-field SOT<br><i>switching model.</i>",
+    title: "Zero-field SOT switching model",
+    role: "Model construction, parameter sweeps, and comparison with experiment",
+    stage: "Course project · MuMax3 simulation",
     overview: "Built a reduced MuMax3 model to investigate the qualitative mechanism behind zero-field, current-driven switching in a laterally asymmetric perpendicularly magnetized structure.",
     facts: [
       ["MODEL", "384 × 96 × 1 nm"], ["MESH", "96 × 24 × 1"], ["CURRENT SWEEP", "−12 to +12 mA"],
@@ -91,10 +163,11 @@ const projects = {
     ],
     note: "The model reproduces qualitative near-threshold switching behavior, not the fully saturated bistable Hall loop or a direct quantitative Hall-resistance prediction."
   },
-  cheby: {
-    number: "05",
+  "chebyshev-match": {
     kind: "MICROWAVE DESIGN / PHYSICAL IMPLEMENTATION",
-    title: "Chebyshev<br><i>microstrip match.</i>",
+    title: "Chebyshev microstrip match",
+    role: "Transformer co-design, microstrip layout, and EM analysis",
+    stage: "Team project · ADS Momentum simulation",
     overview: "Co-designed a compact two-section Chebyshev transformer matching a 50 Ω source to a 200 Ω load at 2 GHz, carrying the design from synthesis into a constrained microstrip layout and Momentum EM simulation.",
     facts: [
       ["CENTER FREQUENCY", "2 GHz"], ["IMPEDANCE MATCH", "50 Ω → 200 Ω"], ["TOPOLOGY", "N = 2 Chebyshev"],
@@ -107,9 +180,9 @@ const projects = {
       "Used Momentum EM results to expose frequency shift and bandwidth reduction from bends, steps, pad loading, and via parasitics, then retuned the physical geometry."
     ],
     images: [
+      { src: "Layout_Proj2_Cheby.png", alt: "Momentum layout of the meandered Chebyshev transformer", caption: "Final meandered physical layout used for Momentum electromagnetic simulation." },
       { src: "ADS_Proj2_Cheby.png", alt: "ADS circuit model of the two-section Chebyshev transformer", caption: "ADS microstrip model of the two-section transformer, including curved transitions, substrate definition, 200 Ω load, and grounding via." },
       { src: "SchSim_Proj2.png", alt: "Circuit-level simulated input reflection of the Chebyshev transformer", caption: "Circuit-level ADS S11 response used as the pre-EM reference for the synthesized microstrip network." },
-      { src: "Layout_Proj2_Cheby.png", alt: "Momentum layout of the meandered Chebyshev transformer", caption: "Final meandered physical layout used for Momentum electromagnetic simulation." },
       { src: "MomentumSim_Proj2.png", alt: "Momentum electromagnetic input-reflection response of the Chebyshev transformer", caption: "Momentum EM S11 response after physical implementation, showing the minimum shifted to roughly 1.8 GHz and the response reshaped by layout parasitics." }
     ],
     note: "Co-designed course project. Reported performance is simulation-based; no fabricated measurement is claimed."
@@ -118,95 +191,125 @@ const projects = {
 
 const dialog = document.querySelector("#case-study");
 const closeButton = document.querySelector(".close-case");
+const reportLink = document.querySelector("#case-report");
+const projectLinks = [...document.querySelectorAll("[data-project]")];
+const projectPrefix = "#project/";
+const homeTitle = document.title;
+let activeProject = null;
 let lastTrigger = null;
 
 const escapeHtml = value => value.replace(/[&<>'"]/g, character => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", "\"": "&quot;"
 })[character]);
 
+const renderFigure = (item, lead = false) => `
+  <figure class="case-figure">
+    <button class="figure-image" type="button" aria-label="Enlarge image: ${escapeHtml(item.alt)}" aria-pressed="false">
+      <img src="${encodeURI(item.src)}" alt="${escapeHtml(item.alt)}" ${lead ? "" : 'loading="lazy"'} />
+    </button>
+    <figcaption>${escapeHtml(item.caption)}</figcaption>
+  </figure>`;
+
 const populateCase = project => {
-  document.querySelector("#case-index").textContent = `${project.number} / CASE STUDY`;
   document.querySelector("#case-kind").textContent = project.kind;
-  document.querySelector("#case-title").innerHTML = project.title;
+  document.querySelector("#case-title").textContent = project.title;
+  document.querySelector("#case-role").textContent = project.role;
+  document.querySelector("#case-stage").textContent = project.stage;
   document.querySelector("#case-overview").textContent = project.overview;
   document.querySelector("#case-facts").innerHTML = project.facts
-    .map(([label, value]) => `<div><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`)
+    .map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`)
     .join("");
   document.querySelector("#case-points").innerHTML = project.points
     .map(point => `<li>${escapeHtml(point)}</li>`)
     .join("");
-  document.querySelector("#case-gallery").innerHTML = project.images
-    .map((item, index) => `
-      <figure class="case-figure ${project.images.length === 1 ? "case-figure-single" : ""}">
-        <button class="figure-image" type="button" aria-label="Enlarge project image ${index + 1}">
-          <img src="${encodeURI(item.src)}" alt="${escapeHtml(item.alt)}" loading="lazy" />
-        </button>
-        <figcaption><span>${String(index + 1).padStart(2, "0")}</span>${escapeHtml(item.caption)}</figcaption>
-      </figure>`)
-    .join("");
+  const [lead, ...gallery] = project.images;
+  document.querySelector("#case-lead").innerHTML = renderFigure(lead, true);
+  document.querySelector("#case-gallery").innerHTML = gallery.map(item => renderFigure(item)).join("");
   document.querySelector("#case-note").textContent = project.note;
+  reportLink.hidden = !project.report;
+  if (project.report) {
+    reportLink.href = project.report.href;
+    reportLink.textContent = project.report.label + " ↗";
+  } else {
+    reportLink.removeAttribute("href");
+    reportLink.textContent = "";
+  }
 };
 
-const openCase = card => {
-  lastTrigger = card;
-  populateCase(projects[card.dataset.project]);
-  dialog.showModal();
+const syncCaseWithUrl = () => {
+  const slug = location.hash.startsWith(projectPrefix)
+    ? location.hash.slice(projectPrefix.length)
+    : "";
+  if (!Object.hasOwn(projects, slug)) {
+    if (dialog.open) {
+      dialog.close();
+      document.body.classList.remove("dialog-open");
+      lastTrigger?.focus({ preventScroll: true });
+    }
+    activeProject = null;
+    document.title = homeTitle;
+    return;
+  }
+  if (activeProject === slug && dialog.open) return;
+  activeProject = slug;
+  lastTrigger = projectLinks.find(link => link.dataset.project === slug);
+  populateCase(projects[slug]);
+  document.title = `${projects[slug].title} | Tyler Haverlah`;
+  if (!dialog.open) dialog.showModal();
   document.body.classList.add("dialog-open");
   dialog.scrollTop = 0;
+  closeButton.focus({ preventScroll: true });
 };
 
 const closeCase = () => {
-  dialog.close();
-  document.body.classList.remove("dialog-open");
-  lastTrigger?.focus();
+  if (history.state?.portfolioProject === activeProject) {
+    history.back();
+    return;
+  }
+  const section = lastTrigger?.closest("section");
+  history.replaceState(history.state, "", section ? `#${section.id}` : "#selected-work");
+  syncCaseWithUrl();
+  lastTrigger?.scrollIntoView({ block: "nearest" });
 };
 
-document.querySelectorAll(".project-card").forEach(card => {
-  card.addEventListener("click", () => openCase(card));
-  card.addEventListener("keydown", event => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      openCase(card);
-    }
+projectLinks.forEach(link => {
+  link.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    history.pushState({ portfolioProject: link.dataset.project }, "", link.hash);
+    syncCaseWithUrl();
   });
 });
 
+window.addEventListener("popstate", syncCaseWithUrl);
+window.addEventListener("hashchange", syncCaseWithUrl);
 closeButton.addEventListener("click", closeCase);
-dialog.addEventListener("click", event => {
-  if (event.target === dialog) closeCase();
-});
+
+const setImageExpanded = (button, expanded) => {
+  button.classList.toggle("is-expanded", expanded);
+  button.setAttribute("aria-pressed", String(expanded));
+};
+
 dialog.addEventListener("cancel", event => {
-  const expandedImage = dialog.querySelector(".figure-image.is-expanded");
-  if (!expandedImage) return;
   event.preventDefault();
-  expandedImage.classList.remove("is-expanded");
-  expandedImage.setAttribute("aria-label", "Enlarge project image");
-  expandedImage.focus();
-});
-document.addEventListener("keydown", event => {
-  if (event.key !== "Escape" || !dialog.open) return;
   const expandedImage = dialog.querySelector(".figure-image.is-expanded");
-  event.preventDefault();
-  event.stopImmediatePropagation();
   if (!expandedImage) {
     closeCase();
     return;
   }
-  expandedImage.classList.remove("is-expanded");
-  expandedImage.setAttribute("aria-label", "Enlarge project image");
+  setImageExpanded(expandedImage, false);
   expandedImage.focus();
-}, true);
-dialog.addEventListener("close", () => {
-  document.body.classList.remove("dialog-open");
-  dialog.querySelectorAll(".figure-image.is-expanded").forEach(button => button.classList.remove("is-expanded"));
 });
 
 dialog.addEventListener("click", event => {
   const imageButton = event.target.closest(".figure-image");
   if (!imageButton) return;
-  imageButton.classList.toggle("is-expanded");
-  imageButton.setAttribute("aria-label", imageButton.classList.contains("is-expanded") ? "Return image to gallery" : "Enlarge project image");
+  const expandedImage = dialog.querySelector(".figure-image.is-expanded");
+  if (expandedImage) setImageExpanded(expandedImage, false);
+  if (expandedImage !== imageButton) setImageExpanded(imageButton, true);
 });
+syncCaseWithUrl();
 
 const glow = document.querySelector(".cursor-glow");
 if (glow && window.matchMedia("(pointer: fine)").matches) {

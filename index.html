@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Tyler Haverlah's integrated-circuit and hardware-design portfolio: RFIC, analog and mixed-signal circuits, semiconductor devices, PCB design, and embedded hardware."
+      content="Tyler Haverlah's integrated-circuit and hardware-design portfolio, featuring analog IC, digital VLSI, RFIC, and mixed-signal research."
     />
     <meta name="theme-color" content="#f1efe8" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Tyler Haverlah - Integrated Circuits &amp; Hardware Design" />
-    <meta property="og:description" content="Selected work across RFIC, analog and mixed-signal circuits, semiconductor devices, PCB design, and embedded hardware." />
+    <meta property="og:description" content="Selected work in analog IC, digital VLSI, RFIC, and mixed-signal hardware." />
     <meta property="og:url" content="https://makowski537.github.io/" />
     <title>Tyler Haverlah - IC &amp; Hardware Design Portfolio</title>
     <link rel="canonical" href="https://makowski537.github.io/" />
@@ -20,7 +20,7 @@
       href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Instrument+Serif:ital@0;1&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=20261208" />
   </head>
   <body>
     <a class="skip-link" href="#selected-work">Skip to selected work</a>
@@ -31,24 +31,23 @@
         <span>Integrated Circuits &amp; Hardware Design</span>
         <span class="availability"><i></i> Austin, TX</span>
       </div>
-      <a class="header-link" href="mailto:tylerhaverlah@gmail.com">Let&rsquo;s talk <span>↗</span></a>
+      <nav class="header-nav" aria-label="Main navigation">
+        <a class="header-link" href="#selected-work">Selected Work</a>
+        <a class="header-link" href="Resume_TylerHaverlah_Hardware.pdf" target="_blank" rel="noopener">Résumé <span aria-hidden="true">↗</span></a>
+        <a class="header-link header-contact" href="#contact">Contact</a>
+      </nav>
     </header>
 
     <main id="top">
       <section class="hero">
-        <div class="hero-eyebrow reveal">Portfolio / 2026 <span></span> 01 - 05</div>
+        <div class="hero-eyebrow reveal"><span></span> Tyler Haverlah</div>
         <div class="hero-copy">
           <h1 class="reveal">I design <em>circuits</em><br />for real hardware.</h1>
           <p class="hero-intro reveal">
-            Electrical Engineer pursuing an M.S. in Integrated Circuits &amp; Systems, with project work across RFIC, analog interfaces, semiconductor devices, and embedded hardware.
+            Electrical Engineer pursuing an M.S. in Integrated Circuits &amp; Systems at UT Austin. My work spans analog and RF circuits, digital VLSI, and mixed-signal hardware.
           </p>
         </div>
-        <div class="hero-bottom reveal">
-          <p>TYLER HAVERLAH<br /><span>B.S. ECE 2026 / M.S. INTEGRATED CIRCUITS &amp; SYSTEMS 2027</span></p>
-          <a class="scroll-cue" href="#selected-work"><span>SCROLL TO EXPLORE</span><b>↓</b></a>
-        </div>
         <div class="die-field" aria-hidden="true">
-          <div class="die-label die-label-top">IC / HARDWARE / 01</div>
           <div class="die-label die-label-bottom">SCHEMATIC → SIMULATION → LAYOUT</div>
           <div class="die-outline">
             <span class="die-block block-lna">LNA</span>
@@ -62,117 +61,113 @@
         </div>
       </section>
 
-      <section class="statement-grid">
-        <p class="section-index">01 / ABOUT</p>
-        <div>
-          <p class="statement">
-            I&rsquo;m interested in the full hardware chain: device behavior and circuit topology, optimization and simulation, physical implementation, and the compromises that appear when ideal models meet a real layout.
-          </p>
-          <div class="focus-list">
-            <span>INTEGRATED CIRCUITS</span><span>RFIC DESIGN</span><span>ANALOG + MIXED SIGNAL</span><span>PCB + EMBEDDED HARDWARE</span>
-          </div>
-        </div>
-      </section>
-
-      <section class="projects" id="selected-work">
+      <section class="projects" id="selected-work" aria-labelledby="selected-heading">
         <div class="projects-heading">
-          <p class="section-index">02 / SELECTED WORK</p>
-          <p>Five case studies across circuits,<br />devices, boards, and physical design.</p>
+          <h2 id="selected-heading">Selected Work</h2>
+          <p>Analog IC, digital VLSI, RF and mixed-signal hardware.</p>
         </div>
 
         <div class="project-list">
-          <article class="project-card project-rf" data-project="rf" tabindex="0" role="button" aria-label="Open optimization-driven RF receiver case study">
-            <div class="project-number">01</div>
+          <a class="project-card project-ota" href="#project/ota" data-project="ota" aria-labelledby="ota-card-title">
+            <div class="project-visual project-image diagram-image" aria-hidden="true">
+              <img src="assets/ota-schematic.png" alt="" loading="lazy" />
+            </div>
+            <div class="project-content">
+              <p class="project-kind">Analog IC Design</p>
+              <h3 id="ota-card-title">Two-stage<br /> <em>folded-cascode OTA.</em></h3>
+              <p class="project-summary">A 0.18 µm CMOS amplifier with an on-chip common-mode buffer and 77.3° simulated phase margin.</p>
+            </div>
+            <span class="project-open" aria-hidden="true">Read case study <b>↗</b></span>
+          </a>
+
+          <a class="project-card project-monte" href="#project/monte-carlo" data-project="monte-carlo" aria-labelledby="monte-card-title">
             <div class="project-visual project-image" aria-hidden="true">
-              <img src="SYSTEM.png" alt="" />
-              <span class="image-chip">ADS / 130 NM CMOS</span>
+              <img src="assets/monte-carlo-layout.png" alt="" loading="lazy" />
             </div>
             <div class="project-content">
-              <p class="project-kind">INTEGRATED CIRCUIT DESIGN / RFIC</p>
-              <h2>Wideband RF<br /><em>receiver front end.</em></h2>
-              <p class="project-summary">A 2.4–5 GHz direct-conversion receiver closed through receiver-level, Pareto-aware optimization.</p>
+              <p class="project-kind">Digital VLSI / Physical Design</p>
+              <h3 id="monte-card-title">Monte Carlo<br /> <em>accelerator.</em></h3>
+              <p class="project-summary">A fixed-point option-pricing accelerator routed in 1-, 2-, and 4-lane configurations and timed at a 200 MHz target.</p>
             </div>
-            <span class="project-open" aria-hidden="true"><span>Read case study</span><b>↗</b></span>
-          </article>
+            <span class="project-open" aria-hidden="true">Read case study <b>↗</b></span>
+          </a>
 
-          <article class="project-card project-wearable" data-project="wearable" tabindex="0" role="button" aria-label="Open wearable posture hardware case study">
-            <div class="project-number">02</div>
+          <a class="project-card project-rf" href="#project/rf-receiver" data-project="rf-receiver" aria-labelledby="rf-card-title">
+            <div class="project-visual project-image" aria-hidden="true">
+              <img src="SYSTEM.png" alt="" loading="lazy" />
+            </div>
+            <div class="project-content">
+              <p class="project-kind">RFIC Design</p>
+              <h3 id="rf-card-title">Wideband RF<br /> <em>receiver front end.</em></h3>
+              <p class="project-summary">A 2.4–5 GHz direct-conversion receiver designed and optimized as a loaded cascade.</p>
+            </div>
+            <span class="project-open" aria-hidden="true">Read case study <b>↗</b></span>
+          </a>
+
+          <a class="project-card project-neural" href="#project/neural-spikes" data-project="neural-spikes" aria-labelledby="neural-card-title">
+            <div class="project-visual project-image diagram-image" aria-hidden="true">
+              <img src="assets/neural-eval-board.png" alt="" loading="lazy" />
+            </div>
+            <div class="project-content">
+              <p class="project-kind">Mixed-Signal Research</p>
+              <h3 id="neural-card-title">Neural spike<br /> <em>feature extraction.</em></h3>
+              <p class="project-summary">A four-channel evaluation PCB and a standalone MCU acquisition test at about 100 ksample/s aggregate.</p>
+            </div>
+            <span class="project-open" aria-hidden="true">Read case study <b>↗</b></span>
+          </a>
+
+          <a class="project-card project-wearable" href="#project/posture-sensor" data-project="posture-sensor" aria-labelledby="wearable-card-title">
             <div class="project-visual project-image wearable-image" aria-hidden="true">
-              <img src="PosturePCB_Render(missing_ICs).png" alt="" />
-              <span class="image-chip">4-LAYER SENSOR NODE</span>
+              <img src="PosturePCB_Render(missing_ICs).png" alt="" loading="lazy" />
             </div>
             <div class="project-content">
-              <p class="project-kind">EMBEDDED HARDWARE / PCB DESIGN</p>
-              <h2>Wearable posture<br /><em>sensor node.</em></h2>
-              <p class="project-summary">Custom sensor hardware for a distributed body-area network, from architecture through four-layer PCB layout.</p>
+              <p class="project-kind">Embedded Hardware / PCB Design</p>
+              <h3 id="wearable-card-title">Wearable posture<br /> <em>sensor node.</em></h3>
+              <p class="project-summary">Custom four-layer sensor hardware for a distributed body-area network.</p>
             </div>
-            <span class="project-open" aria-hidden="true"><span>Read case study</span><b>↗</b></span>
-          </article>
+            <span class="project-open" aria-hidden="true">Read case study <b>↗</b></span>
+          </a>
+        </div>
+      </section>
 
-          <article class="project-card project-neural" data-project="neural" tabindex="0" role="button" aria-label="Open spike-sorting analog front end research case study">
-            <div class="project-number">03</div>
-            <div class="project-visual project-image neural-image" aria-hidden="true">
-              <img src="image(2).png" alt="" />
-              <span class="image-chip">ANALOG CIRCUIT STUDY</span>
-            </div>
-            <div class="project-content">
-              <p class="project-kind">ANALOG / MIXED-SIGNAL RESEARCH</p>
-              <h2>Spike-sorting<br /><em>analog front end.</em></h2>
-              <p class="project-summary">Hardware-efficient filtering, differentiation, and peak detection for neural spike features.</p>
-            </div>
-            <span class="project-open" aria-hidden="true"><span>Read case study</span><b>↗</b></span>
-          </article>
-
-          <article class="project-card project-mumax" data-project="mumax" tabindex="0" role="button" aria-label="Open MuMax spin-orbit-torque simulation case study">
-            <div class="project-number">04</div>
-            <div class="project-visual project-image mumax-image" aria-hidden="true">
-              <img src="MuMax_results.png" alt="" />
-              <span class="image-chip">MUMAX3 / PARAMETER SWEEP</span>
-            </div>
-            <div class="project-content">
-              <p class="project-kind">SEMICONDUCTOR DEVICES / MICROMAGNETICS</p>
-              <h2>Zero-field SOT<br /><em>switching model.</em></h2>
-              <p class="project-summary">A reduced micromagnetic model exploring current-driven switching in a laterally asymmetric magnetic structure.</p>
-            </div>
-            <span class="project-open" aria-hidden="true"><span>Read case study</span><b>↗</b></span>
-          </article>
-
-          <article class="project-card project-cheby" data-project="cheby" tabindex="0" role="button" aria-label="Open Chebyshev transformer case study">
-            <div class="project-number">05</div>
-            <div class="project-visual project-image cheby-image" aria-hidden="true">
-              <img src="Layout_Proj2_Cheby.png" alt="" />
-              <span class="image-chip">ADS MOMENTUM / 2 GHZ</span>
-            </div>
-            <div class="project-content">
-              <p class="project-kind">MICROWAVE DESIGN / PHYSICAL IMPLEMENTATION</p>
-              <h2>Chebyshev<br /><em>microstrip match.</em></h2>
-              <p class="project-summary">A compact 50 Ω-to-200 Ω transformer refined from ideal synthesis through electromagnetic layout simulation.</p>
-            </div>
-            <span class="project-open" aria-hidden="true"><span>Read case study</span><b>↗</b></span>
-          </article>
+      <section class="additional-work" id="additional-work" aria-labelledby="additional-heading">
+        <h2 id="additional-heading">Additional Work</h2>
+        <div class="additional-list">
+          <a href="#project/kerr-broadening" data-project="kerr-broadening">
+            <span><small>Nonlinear Photonics</small><strong>Kerr spectral broadening</strong></span>
+            <span class="additional-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a href="#project/chebyshev-match" data-project="chebyshev-match">
+            <span><small>Microwave Design</small><strong>Chebyshev microstrip match</strong></span>
+            <span class="additional-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a href="#project/sot-switching" data-project="sot-switching">
+            <span><small>Micromagnetics</small><strong>Zero-field SOT switching</strong></span>
+            <span class="additional-arrow" aria-hidden="true">↗</span>
+          </a>
         </div>
       </section>
 
       <section class="credentials">
-        <p class="section-index">03 / BACKGROUND</p>
+        <p class="section-index">Background</p>
         <div class="credential-main">
           <div class="credential-heading"><span>UT</span><h2>Integrated circuits<br />by focus.<br /><em>Hardware by practice.</em></h2></div>
           <div class="credential-list">
             <div><p>EDUCATION</p><h3>M.S. Electrical &amp; Computer Engineering</h3><span>Integrated Circuits &amp; Systems / UT Austin / Expected Dec. 2027</span></div>
             <div><p>EDUCATION</p><h3>B.S. Electrical &amp; Computer Engineering</h3><span>University of Texas at Austin / May 2026 / GPA 3.81</span></div>
-            <div><p>RESEARCH</p><h3>Undergraduate Research Assistant</h3><span>Neural interfaces / analog front-end circuits / 2024–2025</span></div>
+            <div><p>RESEARCH</p><h3>Neural Interface Hardware</h3><span>Analog feature extraction, mixed-signal PCB development, and embedded integration</span></div>
           </div>
         </div>
       </section>
 
-      <section class="contact">
-        <p class="section-index">04 / CONTACT</p>
+      <section class="contact" id="contact">
+        <p class="section-index">Contact</p>
         <div class="contact-content">
           <p>Have hardware<br />worth <em>building?</em></p>
           <a class="email-link" href="mailto:tylerhaverlah@gmail.com">tylerhaverlah@gmail.com <span>↗</span></a>
           <div class="contact-footer">
             <a href="https://www.linkedin.com/in/tyler-haverlah-9b4590327" target="_blank" rel="noreferrer">LINKEDIN ↗</a>
-            <a href="Resume_TylerHaverlah_Hardware.pdf" target="_blank">RESUME ↗</a>
+            <a href="Resume_TylerHaverlah_Hardware.pdf" target="_blank" rel="noopener">RÉSUMÉ ↗</a>
             <span>© 2026 TYLER HAVERLAH</span>
           </div>
         </div>
@@ -181,21 +176,29 @@
 
     <dialog class="case-study" id="case-study" aria-labelledby="case-title">
       <div class="case-inner">
-        <button class="close-case" aria-label="Close project">×</button>
-        <div class="case-index" id="case-index">01 / CASE STUDY</div>
+        <button class="close-case" type="button" aria-label="Close project" autofocus>×</button>
         <p class="case-kind" id="case-kind"></p>
         <h2 id="case-title"></h2>
         <div class="case-grid">
-          <div class="case-overview"><p class="case-label">OVERVIEW</p><p id="case-overview"></p></div>
-          <div class="case-facts" id="case-facts"></div>
-          <div class="case-detail"><p class="case-label">DESIGN WORK</p><ul id="case-points"></ul></div>
+          <div class="case-overview">
+            <p class="case-role"><span class="case-label">My role</span> <span id="case-role"></span></p>
+            <p class="case-stage" id="case-stage"></p>
+            <p id="case-overview"></p>
+            <a class="case-report" id="case-report" target="_blank" rel="noopener" hidden></a>
+          </div>
+          <div id="case-lead"></div>
         </div>
-        <div class="case-gallery-heading"><p class="case-label">PROJECT EVIDENCE</p><p>Selected schematics, layouts, and simulation results.</p></div>
+        <dl class="case-facts" id="case-facts"></dl>
+        <section class="case-detail" aria-labelledby="case-detail-title">
+          <h3 class="case-label" id="case-detail-title">Design Work</h3>
+          <ul id="case-points"></ul>
+        </section>
+        <h3 class="case-label case-gallery-heading">Project Evidence</h3>
         <div class="case-gallery" id="case-gallery"></div>
         <p class="case-note" id="case-note"></p>
       </div>
     </dialog>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=20261208"></script>
   </body>
 </html>
