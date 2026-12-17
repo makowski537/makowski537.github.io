@@ -189,131 +189,251 @@ const projects = {
   }
 };
 
-const dialog = document.querySelector("#case-study");
-const closeButton = document.querySelector(".close-case");
-const reportLink = document.querySelector("#case-report");
-const projectLinks = [...document.querySelectorAll("[data-project]")];
-const projectPrefix = "#project/";
+// Artwork and summaries live here. Unaltered figures live in the case studies.
+const highlights = [
+  {
+    slug: "ota", kind: "Analog IC", title: "Folded-cascode OTA",
+    summary: "A two-stage CMOS amplifier with 90.6 dB open-loop gain and 77.3° phase margin in nominal simulation."
+  },
+  {
+    slug: "neural-spikes", kind: "Mixed-signal research", title: "Neural spike feature extraction",
+    summary: "A four-channel evaluation board designed to compare analog and digital methods for extracting features from neural spikes."
+  },
+  {
+    slug: "rf-receiver", kind: "RFIC", cover: "MIXER.png", title: "Wideband RF receiver",
+    summary: "An LNA, active balun and mixer chain designed together for 2.4 to 5 GHz in 130 nm CMOS."
+  },
+  {
+    slug: "monte-carlo", kind: "Digital VLSI", title: "Monte Carlo accelerator",
+    summary: "A four-lane option-pricing accelerator. In simulation, 1,000 trials took 263 cycles at a 200 MHz timing target."
+  },
+  {
+    slug: "posture-sensor", kind: "Embedded hardware", title: "Wearable posture sensor",
+    summary: "A four-layer PCB that pairs a Nordic wireless module with a nine-axis motion sensor."
+  }
+];
+const studies = [
+  {slug: "kerr-broadening", kind: "Nonlinear photonics"},
+  {slug: "chebyshev-match", kind: "Microwave design"},
+  {slug: "sot-switching", kind: "Micromagnetics"}
+];
+const index = [...highlights, ...studies];
+const number = i => String(i + 1).padStart(2, "0");
+const icon = '<svg aria-hidden="true"><use href="#out"/></svg>';
+const collection = document.querySelector(".collection");
+collection.innerHTML = highlights.map(({slug, kind, title, summary, cover}, i) => `
+  <a href="#project/${slug}" data-project="${slug}" class="item" aria-labelledby="title-${slug}">
+    <div class="plate" aria-hidden="true">
+      <img src="${cover || projects[slug].images[0].src}" alt="" ${i >= 2 ? 'loading="lazy"' : ""}>
+    </div>
+    <span class="type"><b>${number(i)}</b> ${kind}</span>
+    <h3 id="title-${slug}">${title}</h3>
+    <p>${summary}</p>
+    ${icon}
+  </a>`).join("");
+document.querySelector(".index").innerHTML = studies.map(({slug, kind}) => `
+  <a href="#project/${slug}" data-project="${slug}">
+    <span class="type">${kind}</span><h3>${projects[slug].title}</h3>${icon}
+  </a>`).join("");
+
+const plates = document.querySelector("#plates");
+plates.addEventListener("click", () => {
+  const stacked = plates.getAttribute("aria-pressed") !== "true";
+  plates.setAttribute("aria-pressed", stacked);
+  plates.querySelector(".change span").textContent = stacked ? "Separate" : "Stack";
+});
+
+const desk = document.querySelector(".desk");
+const display = document.querySelector(".scope");
+const rows = [...collection.querySelectorAll(".item")];
+const notes = {
+  "neural-spikes": "Evaluation PCB · KiCad render",
+  ota: "Transistor schematic · Detail",
+  "monte-carlo": "Routed layout · FreePDK45",
+  "rf-receiver": "Gilbert mixer · Detail",
+  "posture-sensor": "Sensor node · CAD render"
+};
+const compact = matchMedia("(max-width: 780px), (hover: none)");
+function showPrint(visible) {
+  desk.classList.toggle("inspecting", !visible);
+  display.inert = visible;
+  display.setAttribute("aria-hidden", visible);
+  if (visible) rows.forEach(row => row.classList.remove("shown"));
+}
+function inspect(i) {
+  if (compact.matches) return;
+  const {slug, title, summary} = highlights[i];
+  display.href = "#project/" + slug;
+  display.dataset.project = slug;
+  display.setAttribute("aria-label", "Read project: " + title);
+  display.querySelector("img").src = rows[i].querySelector("img").src;
+  display.querySelector(".readout").textContent = number(i) + " / " + notes[slug];
+  display.querySelector("p").textContent = summary;
+  rows.forEach((row, n) => row.classList.toggle("shown", n === i));
+  showPrint(false);
+}
+rows.forEach((row, i) => {
+  row.addEventListener("pointerenter", event => {
+    if (event.pointerType === "mouse") inspect(i);
+  });
+  row.addEventListener("focus", () => inspect(i));
+});
+function returnToPrint() {
+  showPrint(true);
+  plates.focus({preventScroll:true});
+}
+desk.querySelector(".restore").addEventListener("click", returnToPrint);
+compact.addEventListener("change", () => showPrint(true));
+desk.addEventListener("pointerleave", () => {
+  if (!desk.querySelector(":focus-visible")) showPrint(true);
+});
+desk.addEventListener("focusout", event => {
+  // Hiding the focused stack on pointer entry also emits focusout.
+  if (!event.relatedTarget && desk.matches(":hover")) return;
+  if (!desk.contains(event.relatedTarget)) showPrint(true);
+});
+desk.addEventListener("keydown", event => {
+  if (event.key === "Escape" && desk.classList.contains("inspecting")) returnToPrint();
+});
+
+const projectDialog = document.querySelector(".case");
+const viewer = document.querySelector(".viewer");
+const article = projectDialog.querySelector("article");
+const back = document.querySelector(".back");
 const homeTitle = document.title;
-let activeProject = null;
-let lastTrigger = null;
+const projectHash = "#project/";
+let current = -1;
+let opener;
+const escapeHtml = value => value.replace(/[&<>"']/g, char => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+})[char]);
 
-const escapeHtml = value => value.replace(/[&<>'"]/g, character => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", "\"": "&quot;"
-})[character]);
-
-const renderFigure = (item, lead = false) => `
-  <figure class="case-figure">
-    <button class="figure-image" type="button" aria-label="Enlarge image: ${escapeHtml(item.alt)}" aria-pressed="false">
-      <img src="${encodeURI(item.src)}" alt="${escapeHtml(item.alt)}" ${lead ? "" : 'loading="lazy"'} />
+function figure({src, alt, caption}, i) {
+  return `<figure>
+    <button class="expand" type="button" data-image="${i}" aria-label="Enlarge: ${escapeHtml(alt)}">
+      <img src="${src}" alt="${escapeHtml(alt)}" ${i ? 'loading="lazy"' : ""}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
     </button>
-    <figcaption>${escapeHtml(item.caption)}</figcaption>
+    <figcaption><span>${number(i)}</span>${escapeHtml(caption)}</figcaption>
   </figure>`;
+}
 
-const populateCase = project => {
-  document.querySelector("#case-kind").textContent = project.kind;
-  document.querySelector("#case-title").textContent = project.title;
-  document.querySelector("#case-role").textContent = project.role;
-  document.querySelector("#case-stage").textContent = project.stage;
-  document.querySelector("#case-overview").textContent = project.overview;
-  document.querySelector("#case-facts").innerHTML = project.facts
-    .map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`)
-    .join("");
-  document.querySelector("#case-points").innerHTML = project.points
-    .map(point => `<li>${escapeHtml(point)}</li>`)
-    .join("");
-  const [lead, ...gallery] = project.images;
-  document.querySelector("#case-lead").innerHTML = renderFigure(lead, true);
-  document.querySelector("#case-gallery").innerHTML = gallery.map(item => renderFigure(item)).join("");
-  document.querySelector("#case-note").textContent = project.note;
-  reportLink.hidden = !project.report;
-  if (project.report) {
-    reportLink.href = project.report.href;
-    reportLink.textContent = project.report.label + " ↗";
-  } else {
-    reportLink.removeAttribute("href");
-    reportLink.textContent = "";
-  }
-};
+function showProject(i) {
+  const {slug, kind, title} = index[i];
+  const project = projects[slug];
+  const {overview, stage, role, report, facts, points, images, note} = project;
+  document.title = (title || project.title) + " | Tyler Haverlah";
+  projectDialog.querySelector(".counter").textContent = number(i) + " / " + number(index.length - 1);
+  article.innerHTML = `
+    <header><p class="eyebrow">${kind}</p><h1 id="project-title">${project.title}</h1></header>
+    <div class="lead">
+      <div class="summary">
+        <p class="status">${escapeHtml(stage)}</p>
+        <p>${escapeHtml(overview)}</p>
+        <h2 class="overline">My role</h2>
+        <p class="role">${escapeHtml(role)}</p>
+        ${report ? `<a class="report" href="${report.href}" target="_blank" rel="noopener">${report.label} ${icon}</a>` : ""}
+      </div>
+      ${figure(images[0], 0)}
+    </div>
+    <dl class="specs">${facts.map(([key, value]) =>
+      `<div><dt>${escapeHtml(key)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}
+    </dl>
+    <section class="decisions">
+      <h2>Design decisions</h2>
+      <ol>${points.map(point => `<li>${escapeHtml(point)}</li>`).join("")}</ol>
+    </section>
+    <section class="figures">
+      <h2>Figures</h2>
+      <div>${images.slice(1).map((item,n) => figure(item,n+1)).join("")}</div>
+    </section>
+    <aside><span class="overline">Scope</span>${escapeHtml(note)}</aside>`;
+  if (!projectDialog.open) projectDialog.showModal();
+  projectDialog.scrollTop = 0;
+  back.focus({preventScroll:true});
+}
 
-const syncCaseWithUrl = () => {
-  const slug = location.hash.startsWith(projectPrefix)
-    ? location.hash.slice(projectPrefix.length)
-    : "";
-  if (!Object.hasOwn(projects, slug)) {
-    if (dialog.open) {
-      dialog.close();
-      document.body.classList.remove("dialog-open");
-      lastTrigger?.focus({ preventScroll: true });
-    }
-    activeProject = null;
-    document.title = homeTitle;
+function sync() {
+  const next = index.findIndex(item => location.hash === projectHash + item.slug);
+  if (next === current) return;
+  if (viewer.open) viewer.close();
+  current = next;
+  if (current >= 0) {
+    showProject(current);
     return;
   }
-  if (activeProject === slug && dialog.open) return;
-  activeProject = slug;
-  lastTrigger = projectLinks.find(link => link.dataset.project === slug);
-  populateCase(projects[slug]);
-  document.title = `${projects[slug].title} | Tyler Haverlah`;
-  if (!dialog.open) dialog.showModal();
-  document.body.classList.add("dialog-open");
-  dialog.scrollTop = 0;
-  closeButton.focus({ preventScroll: true });
-};
+  document.title = homeTitle;
+  projectDialog.close();
+  opener?.focus({preventScroll:true});
+}
 
-const closeCase = () => {
-  if (history.state?.portfolioProject === activeProject) {
-    history.back();
-    return;
-  }
-  const section = lastTrigger?.closest("section");
-  history.replaceState(history.state, "", section ? `#${section.id}` : "#selected-work");
-  syncCaseWithUrl();
-  lastTrigger?.scrollIntoView({ block: "nearest" });
-};
-
-projectLinks.forEach(link => {
+document.querySelectorAll("[data-project]").forEach(link => {
   link.addEventListener("click", event => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
-        event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (event.button || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
-    history.pushState({ portfolioProject: link.dataset.project }, "", link.hash);
-    syncCaseWithUrl();
+    opener = link;
+    history.pushState({fromWork:true}, "", link.hash);
+    sync();
   });
 });
-
-window.addEventListener("popstate", syncCaseWithUrl);
-window.addEventListener("hashchange", syncCaseWithUrl);
-closeButton.addEventListener("click", closeCase);
-
-const setImageExpanded = (button, expanded) => {
-  button.classList.toggle("is-expanded", expanded);
-  button.setAttribute("aria-pressed", String(expanded));
-};
-
-dialog.addEventListener("cancel", event => {
-  event.preventDefault();
-  const expandedImage = dialog.querySelector(".figure-image.is-expanded");
-  if (!expandedImage) {
-    closeCase();
-    return;
-  }
-  setImageExpanded(expandedImage, false);
-  expandedImage.focus();
-});
-
-dialog.addEventListener("click", event => {
-  const imageButton = event.target.closest(".figure-image");
-  if (!imageButton) return;
-  const expandedImage = dialog.querySelector(".figure-image.is-expanded");
-  if (expandedImage) setImageExpanded(expandedImage, false);
-  if (expandedImage !== imageButton) setImageExpanded(imageButton, true);
-});
-syncCaseWithUrl();
-
-const glow = document.querySelector(".cursor-glow");
-if (glow && window.matchMedia("(pointer: fine)").matches) {
-  window.addEventListener("pointermove", event => {
-    glow.style.transform = `translate(${event.clientX - 180}px, ${event.clientY - 180}px)`;
-  }, { passive: true });
+function closeProject() {
+  if (history.state?.fromWork) return history.back();
+  const destination = current < highlights.length ? "#selected-work" : "#additional-work";
+  history.replaceState(null, "", destination);
+  opener = document.querySelector(destination + ' [data-project]');
+  sync();
+  document.querySelector(destination).scrollIntoView({behavior:"instant"});
 }
+
+back.addEventListener("click", closeProject);
+projectDialog.addEventListener("cancel", event => {
+  event.preventDefault();
+  closeProject();
+});
+projectDialog.querySelector(".forward").addEventListener("click", () => {
+  // Browsing within the reader keeps Back a single step from the project index.
+  const next = index[(current+1) % index.length];
+  history.replaceState(history.state, "", projectHash + next.slug);
+  sync();
+});
+article.addEventListener("click", event => {
+  const button = event.target.closest(".expand");
+  if (!button) return;
+  const image = projects[index[current].slug].images[button.dataset.image];
+  const full = viewer.querySelector("img");
+  full.src = image.src;
+  full.alt = image.alt;
+  viewer.querySelector("figcaption").textContent = image.caption;
+  viewer.showModal();
+  setZoom(1);
+});
+
+const pan = viewer.querySelector(".pan");
+const zoomImage = pan.querySelector("img");
+const scales = [...viewer.querySelectorAll("[data-scale]")];
+function setZoom(scale, position = {x: .5, y: .5}) {
+  zoomImage.dataset.scale = scale;
+  scales.forEach(button => button.setAttribute("aria-pressed", Number(button.dataset.scale) === scale));
+  if (!zoomImage.naturalWidth) return;
+  const fit = Math.min(pan.clientWidth / zoomImage.naturalWidth, pan.clientHeight / zoomImage.naturalHeight);
+  zoomImage.style.width = zoomImage.naturalWidth * fit * scale + "px";
+  pan.scrollLeft = position.x * zoomImage.offsetWidth - pan.clientWidth / 2;
+  pan.scrollTop = position.y * zoomImage.offsetHeight - pan.clientHeight / 2;
+}
+zoomImage.addEventListener("load", () => setZoom(Number(zoomImage.dataset.scale)));
+window.addEventListener("resize", () => {
+  if (viewer.open) setZoom(Number(zoomImage.dataset.scale));
+});
+scales.forEach(button => button.addEventListener("click", () => setZoom(Number(button.dataset.scale))));
+zoomImage.addEventListener("click", event => {
+  const box = zoomImage.getBoundingClientRect();
+  const scale = Number(zoomImage.dataset.scale);
+  setZoom(scale === 4 ? 1 : scale * 2, {
+    x: (event.clientX - box.left) / box.width,
+    y: (event.clientY - box.top) / box.height
+  });
+});
+viewer.querySelector(".dismiss").addEventListener("click", () => viewer.close());
+window.addEventListener("popstate", sync);
+window.addEventListener("hashchange", sync);
+sync();
